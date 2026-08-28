@@ -154,16 +154,78 @@ async function sendOTP(){
    alert(e.message||"Server error.");
  }
 }
-async function verifyOTP(){
- const mobile=document.getElementById("mobile").value.trim(),otp=document.getElementById("otp").value.trim();
- if(!/^\d{6}$/.test(otp)){document.getElementById("otpMessage").textContent="❌ 6 अंकी OTP टाका.";return}
- try{
-  const d=await api("/api/verify-otp",{mobile,otp});
-  if(!d.success)throw new Error(d.message||"OTP चुकीचा आहे.");
-  localStorage.setItem("loggedIn","true");localStorage.setItem("mobile",mobile);showHome();
- }catch(e){document.getElementById("otpMessage").textContent="❌ "+e.message}
+async function sendOTP(){
+
+    const mobile = document
+        .getElementById("mobile")
+        .value
+        .trim();
+
+    if(!/^[6-9][0-9]{9}$/.test(mobile)){
+        alert("कृपया योग्य 10 अंकी मोबाईल नंबर टाका.");
+        return;
+    }
+
+    try {
+
+        showPage("loadingPage");
+
+        document.getElementById("loadingText").innerHTML =
+            "📱 तुमच्या मोबाइलवर OTP पाठवत आहे...";
+
+        const response = await fetch("/api/send-otp", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                mobile: mobile
+            })
+
+        });
+
+        const result = await response.json();
+
+        if(!response.ok || !result.success){
+
+            showPage("loginPage");
+
+            alert(
+                "❌ OTP पाठवता आला नाही.\n\n" +
+                (result.message || "Server error")
+            );
+
+            return;
+        }
+
+        document.getElementById("otpMobile").innerHTML =
+            "📱 Mobile: " + mobile;
+
+        document.getElementById("otp").value = "";
+
+        document.getElementById("demoOTP").innerHTML =
+            "SMS वर आलेला OTP टाका";
+
+        document.getElementById("otpMessage").innerHTML =
+            "✅ OTP तुमच्या मोबाइलवर पाठवला आहे.";
+
+        showPage("otpPage");
+
+    } catch(error) {
+
+        console.error(error);
+
+        showPage("loginPage");
+
+        alert(
+            "❌ Server connection error.\n\n" +
+            "Render server किंवा API configuration तपासा."
+        );
+    }
 }
-function backLogin(){generatedOTP="";showPage("loginPage")}
 function showHome(){showPage("homePage");document.getElementById("welcome").innerHTML="📱 Mobile: <b>"+(localStorage.getItem("mobile")||"")+"</b>";loadMember()}
 async function loadMember(){
  const mobile=localStorage.getItem("mobile")||"";if(!mobile)return;
