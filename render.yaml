@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: pik-vima-msg91
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: MSG91_AUTHKEY
+        sync: false
+      - key: MSG91_TEMPLATE_ID
+        sync: false
+      - key: GOOGLE_WEB_APP_URL
+        sync: false

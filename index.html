@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>पिक विमा योजना</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:linear-gradient(135deg,#e8f5e9,#c8e6c9)}
+.page{width:94%;max-width:520px;margin:20px auto;background:#fff;padding:22px;border-radius:18px;box-shadow:0 5px 20px rgba(0,0,0,.15)}
+.hidden{display:none!important}.logo{width:75px;height:75px;border-radius:50%;background:#2e7d32;color:#fff;margin:auto;display:flex;align-items:center;justify-content:center;font-size:38px}
+h1,h2{text-align:center;color:#1b5e20}.subtitle{text-align:center;color:#666}
+label{display:block;margin-top:12px;font-weight:bold;color:#333}
+input,select,textarea{width:100%;padding:13px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
+textarea{min-height:90px}button{width:100%;padding:14px;margin-top:11px;border:0;border-radius:8px;background:#2e7d32;color:#fff;font-size:16px;font-weight:bold}
+button:disabled{opacity:.6}.blue{background:#1565c0}.orange{background:#ef6c00}.red{background:#d32f2f}.gray{background:#777}.pay{background:#0b7a43}
+.status{text-align:center;padding:10px;margin:10px 0;border-radius:8px;font-weight:bold}.online{background:#e8f5e9;color:#1b5e20}.offline{background:#ffebee;color:#c62828}
+.loader{width:70px;height:70px;border:7px solid #ddd;border-top:7px solid #2e7d32;border-radius:50%;animation:spin 1s linear infinite;margin:30px auto}
+@keyframes spin{100%{transform:rotate(360deg)}}.wait{text-align:center;font-weight:bold}.otp{text-align:center;font-size:28px!important;letter-spacing:6px;font-weight:bold}
+.demo{text-align:center;padding:15px;margin-top:12px;border-radius:10px;background:#e8f5e9;color:#1b5e20}
+.menu{display:flex;align-items:center;gap:14px;padding:15px;margin-top:12px;background:#f5f5f5;border-radius:12px;cursor:pointer}.icon{width:50px;height:50px;background:#e8f5e9;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:27px}
+.section{margin-top:18px;padding:12px;background:#e8f5e9;border-radius:8px;color:#1b5e20;font-weight:bold}.notice{margin-top:12px;padding:13px;background:#fff8e1;border-left:5px solid #ff9800;line-height:1.7}
+.success{padding:15px;background:#e8f5e9;border-radius:10px;line-height:1.9}.history{padding:14px;margin-top:12px;background:#f5f5f5;border-left:5px solid #2e7d32;border-radius:8px;line-height:1.8}
+.info{padding:15px;background:#e3f2fd;border-radius:10px;line-height:1.8}.memberBox{margin-top:12px;padding:15px;background:#e3f2fd;border-radius:10px;line-height:1.8}
+.fileBox{border:1px solid #ddd;padding:15px;margin-top:14px;border-radius:10px;background:#fafafa}.fileName{font-size:13px;color:#555;margin-top:7px;word-break:break-all}
+.paybox{padding:16px;background:#fff8e1;border:1px solid #ffd54f;border-radius:12px;margin-top:15px;text-align:center;line-height:1.8}
+.payamount{font-size:28px;font-weight:bold;color:#e65100}.small{font-size:13px;color:#666}
+</style>
+</head>
+<body>
+
+<div class="page" id="loginPage">
+<div class="logo">🌾</div><h1>पिक विमा</h1><p class="subtitle">शेतकरी Login Portal</p>
+<div id="internetStatus" class="status"></div>
+<label>📱 मोबाईल नंबर</label>
+<input type="tel" id="mobile" maxlength="10" inputmode="numeric" placeholder="10 अंकी Mobile Number">
+<button onclick="sendOTP()">📱 Send OTP</button>
+</div>
+
+<div class="page hidden" id="loadingPage">
+<div class="logo">⏳</div><h2>OTP पाठवत आहे</h2><div class="loader"></div><h3 class="wait">कृपया थांबा...</h3><p id="loadingText" class="wait"></p>
+</div>
+
+<div class="page hidden" id="otpPage">
+<div class="logo">🔐</div><h2>OTP Verification</h2><p class="subtitle">OTP टाकून Login करा</p>
+<p id="otpMobile" style="text-align:center;font-weight:bold"></p>
+<label>6 अंकी OTP</label>
+<input type="text" id="otp" maxlength="6" inputmode="numeric" class="otp" placeholder="------">
+<p id="otpMessage" style="text-align:center;font-weight:bold"></p>
+<button onclick="verifyOTP()">✅ OTP Verify करा</button>
+<button class="gray" onclick="backLogin()">← मागे जा</button>
+</div>
+
+<div class="page hidden" id="homePage">
+<div class="logo">🌾</div><h1>पिक विमा योजना</h1><p id="welcome" style="text-align:center"></p><div id="memberSummary"></div>
+<div class="menu" onclick="openInsurance()"><div class="icon">📝</div><div><b>पिक विमा नोंदणी</b><br><small>नवीन अर्ज भरा</small></div></div>
+<div class="menu" onclick="openClaim()"><div class="icon">💰</div><div><b>नुकसान भरपाई / दावा</b><br><small>नुकसानाची माहिती द्या</small></div></div>
+<div class="menu" onclick="openDocuments()"><div class="icon">📷</div><div><b>फोटो व कागदपत्रे</b><br><small>कागदपत्रांची नोंद</small></div></div>
+<div class="menu" onclick="showHistory()"><div class="icon">📋</div><div><b>अर्ज History</b><br><small>पूर्वीचे अर्ज पहा</small></div></div>
+<div class="menu" onclick="showInformation()"><div class="icon">ℹ️</div><div><b>महत्त्वाची माहिती</b><br><small>पिक विमा मार्गदर्शन</small></div></div>
+<div class="menu" onclick="showContact()"><div class="icon">📞</div><div><b>संपर्क</b><br><small>मदत व संपर्क</small></div></div>
+<button class="red" onclick="logout()">🚪 Logout</button>
+</div>
+
+<div class="page hidden" id="insurancePage">
+<h2>🌾 पिक विमा नोंदणी</h2>
+<form id="insuranceForm">
+<div class="section">👨‍🌾 शेतकरी माहिती</div>
+<label>शेतकऱ्याचे पूर्ण नाव</label><input id="name" required placeholder="पूर्ण नाव">
+<label>मोबाईल नंबर</label><input id="formMobile" readonly>
+<label>आधार कार्ड नंबर</label><input id="aadhaar" maxlength="12" inputmode="numeric" required placeholder="12 अंकी आधार नंबर">
+<div class="section">📍 पत्ता</div>
+<label>जिल्हा</label><input id="district" required><label>तालुका</label><input id="taluka" required><label>गाव</label><input id="village" required>
+<div class="section">🌱 पिकाची माहिती</div>
+<label>पिकाचे नाव</label><select id="crop" required><option value="">पिक निवडा</option><option>सोयाबीन</option><option>कापूस</option><option>तूर</option><option>हरभरा</option><option>मका</option><option>भात</option><option>गहू</option><option>ज्वारी</option><option>बाजरी</option><option>ऊस</option></select>
+<label>शेतजमीन क्षेत्रफळ</label><input id="land" required placeholder="उदा. 2 एकर">
+<label>गट नंबर / सर्व्हे नंबर</label><input id="survey" required>
+<div class="section">🏦 बँक माहिती</div>
+<label>बँक खाते नंबर</label><input id="bank" required>
+<label>IFSC Code</label><input id="ifsc" required>
+<button type="submit">➡️ पुढे जा</button><button type="button" class="gray" onclick="goHome()">← Home</button>
+</form></div>
+
+<div class="page hidden" id="paymentPage">
+<h2>💳 पिक विमा शुल्क</h2>
+<div class="paybox"><div>वार्षिक शुल्क</div><div class="payamount">₹250</div><div>प्रति एकर</div><div class="small">Payment करण्यापूर्वी अर्जातील माहिती तपासा.</div></div>
+<div id="paymentSummary" class="memberBox"></div>
+<button class="pay" onclick="payUPI()">💳 ₹250 Payment करा</button>
+<button class="gray" onclick="showPage('insurancePage')">← अर्जात परत जा</button>
+</div>
+
+<div class="page hidden" id="claimPage">
+<h2>💰 नुकसान भरपाई / दावा</h2><div class="notice"><b>महत्त्वाची सूचना:</b><br>नुकसानाची माहिती अचूक भरा.</div>
+<form id="claimForm">
+<div class="section">👨‍🌾 शेतकरी माहिती</div>
+<label>शेतकऱ्याचे नाव</label><input id="claimName" required><label>मोबाईल नंबर</label><input id="claimMobile" readonly><label>आधार नंबर</label><input id="claimAadhaar" maxlength="12" required>
+<div class="section">📍 शेताची माहिती</div>
+<label>जिल्हा</label><input id="claimDistrict" required><label>तालुका</label><input id="claimTaluka" required><label>गाव</label><input id="claimVillage" required><label>गट / सर्व्हे नंबर</label><input id="claimSurvey" required>
+<div class="section">🌱 नुकसान माहिती</div>
+<label>नुकसान झालेले पीक</label><select id="claimCrop" required><option value="">पिक निवडा</option><option>सोयाबीन</option><option>कापूस</option><option>तूर</option><option>हरभरा</option><option>मका</option><option>भात</option><option>गहू</option></select>
+<label>नुकसान झाल्याची तारीख</label><input type="date" id="lossDate" required>
+<label>नुकसानाचा प्रकार</label><select id="lossType" required><option value="">प्रकार निवडा</option><option>अतिवृष्टी</option><option>पूर</option><option>गारपीट</option><option>अवकाळी पाऊस</option><option>वादळ</option><option>दुष्काळ</option><option>वीज पडणे</option><option>कीड / रोग</option><option>इतर</option></select>
+<label>नुकसान क्षेत्रफळ</label><input id="lossLand" required><label>नुकसान टक्केवारी</label><select id="lossPercent" required><option value="">निवडा</option><option>0 ते 25%</option><option>26 ते 50%</option><option>51 ते 75%</option><option>76 ते 100%</option></select>
+<label>नुकसानाचे वर्णन</label><textarea id="lossDescription" required></textarea>
+<button type="submit" class="orange">💰 दावा नोंदवा</button><button type="button" class="gray" onclick="goHome()">← Home</button>
+</form></div>
+
+<div class="page hidden" id="successPage">
+<div class="logo">✅</div><h1>अर्ज यशस्वी!</h1><div id="successDetails" class="success"></div>
+<button onclick="printCurrent()">🖨️ Print / Save PDF</button><button class="blue" onclick="shareWhatsApp()">📱 WhatsApp वर पाठवा</button><button class="gray" onclick="goHome()">🏠 Home</button>
+</div>
+
+<div class="page hidden" id="documentsPage">
+<h2>📷 फोटो व कागदपत्रे</h2><div class="notice">या browser demo मध्ये फाईलची नोंद स्थानिक पातळीवर होते. Google Drive upload जोडण्यासाठी backend/storage आवश्यक आहे.</div>
+<div id="docMember" class="memberBox"></div>
+<div id="docInputs"></div><button class="gray" onclick="goHome()">← Home</button>
+</div>
+
+<div class="page hidden" id="historyPage"><h2>📋 अर्ज History</h2><div id="historyContent"></div><button class="gray" onclick="goHome()">← Home</button><button class="red" onclick="deleteHistory()">🗑️ History Delete</button></div>
+
+<div class="page hidden" id="informationPage"><h2>ℹ️ महत्त्वाची माहिती</h2><div class="info">🌱 अर्ज भरताना सर्व माहिती अचूक भरा.<br><br>📷 नुकसान झाल्यास पिकाचे फोटो जतन करा.<br><br>📋 अर्ज / दावा क्रमांक सुरक्षित ठेवा.<br><br>🏦 बँक खाते आणि IFSC काळजीपूर्वक भरा.<br><br>⚠️ नुकसान भरपाईची पात्रता आणि रक्कम संबंधित अधिकृत नियम व पडताळणीवर अवलंबून असते.</div><button class="gray" onclick="goHome()">← Home</button></div>
+
+<div class="page hidden" id="contactPage"><h2>📞 संपर्क</h2><div class="info">🌾 <b>शेतकरी सेवा केंद्र</b><br><br>📞 हेल्पलाइन: +91 7039 775 776<br><br>📧 Email: veemapeek@gmail.com<br><br>🕘 वेळ: सकाळी 11 ते संध्याकाळी 5</div><button class="gray" onclick="goHome()">← Home</button></div>
+
+<div id="printArea" style="display:none"></div>
+
+<script>
+const API_URL=""; // Google Sheet Web App URL असल्यास येथे ठेवू शकता.
+const UPI_ID="7039775776@ptyes";
+const PAYMENT_AMOUNT=250;
+let pendingApplication=null,currentData=null,generatedOTP="";
+
+function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));document.getElementById(id).classList.remove("hidden");window.scrollTo(0,0)}
+function updateInternet(){const b=document.getElementById("internetStatus");b.className=navigator.onLine?"status online":"status offline";b.textContent=navigator.onLine?"🟢 Internet ON आहे":"🔴 Internet OFF आहे"}
+window.addEventListener("online",updateInternet);window.addEventListener("offline",updateInternet);updateInternet();
+
+async function api(path,body){
+ const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+ return r.json();
+}
+async function sendOTP(){
+ const mobile=document.getElementById("mobile").value.trim();
+ if(!/^[6-9]\d{9}$/.test(mobile)){alert("कृपया योग्य 10 अंकी मोबाईल नंबर टाका.");return}
+ showPage("loadingPage");document.getElementById("loadingText").textContent="MSG91 कडे OTP पाठवत आहे...";
+ try{
+   const d=await api("/api/send-otp",{mobile});
+   if(!d.success)throw new Error(d.message||"OTP पाठवता आला नाही.");
+   document.getElementById("otpMobile").textContent="📱 Mobile: "+mobile;
+   document.getElementById("otp").value="";
+   document.getElementById("otpMessage").textContent="OTP SMS पाठवला आहे.";
+   showPage("otpPage");
+ }catch(e){
+   showPage("loginPage");
+   alert(e.message||"Server error.");
+ }
+}
+async function verifyOTP(){
+ const mobile=document.getElementById("mobile").value.trim(),otp=document.getElementById("otp").value.trim();
+ if(!/^\d{6}$/.test(otp)){document.getElementById("otpMessage").textContent="❌ 6 अंकी OTP टाका.";return}
+ try{
+  const d=await api("/api/verify-otp",{mobile,otp});
+  if(!d.success)throw new Error(d.message||"OTP चुकीचा आहे.");
+  localStorage.setItem("loggedIn","true");localStorage.setItem("mobile",mobile);showHome();
+ }catch(e){document.getElementById("otpMessage").textContent="❌ "+e.message}
+}
+function backLogin(){generatedOTP="";showPage("loginPage")}
+function showHome(){showPage("homePage");document.getElementById("welcome").innerHTML="📱 Mobile: <b>"+(localStorage.getItem("mobile")||"")+"</b>";loadMember()}
+async function loadMember(){
+ const mobile=localStorage.getItem("mobile")||"";if(!mobile)return;
+ try{const d=await api("/api/search",{mobile});if(d.success&&d.member){document.getElementById("memberSummary").innerHTML="<div class='memberBox'>👤 <b>Member ID:</b> "+(d.member.memberID||"-")+"<br>👨‍🌾 <b>नाव:</b> "+(d.member.name||"-")+"</div>"}}catch(e){}
+}
+function openInsurance(){showPage("insurancePage");document.getElementById("formMobile").value=localStorage.getItem("mobile")||""}
+function openClaim(){showPage("claimPage");document.getElementById("claimMobile").value=localStorage.getItem("mobile")||""}
+function goHome(){showHome()}
+
+document.getElementById("insuranceForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ pendingApplication={
+  action:"register",mobile:localStorage.getItem("mobile")||"",name:name.value.trim(),aadhaar:aadhaar.value.trim(),
+  district:district.value.trim(),taluka:taluka.value.trim(),village:village.value.trim(),crop:crop.value,
+  land:land.value.trim(),survey:survey.value.trim(),bank:bank.value.trim(),ifsc:ifsc.value.trim(),paymentAmount:PAYMENT_AMOUNT
+ };
+ document.getElementById("paymentSummary").innerHTML="👨‍🌾 "+pendingApplication.name+"<br>🌱 "+pendingApplication.crop+"<br>📱 "+pendingApplication.mobile;
+ showPage("paymentPage");
+});
+function payUPI(){
+ if(!pendingApplication)return;
+ const uri="upi://pay?pa="+encodeURIComponent(UPI_ID)+"&pn="+encodeURIComponent("पिक विमा")+" &am="+PAYMENT_AMOUNT+"&cu=INR";
+ window.location.href=uri;
+ setTimeout(()=>submitPaidApplication(),1200);
+}
+async function submitPaidApplication(){
+ if(!pendingApplication)return;
+ try{
+  const d=await api("/api/register",{...pendingApplication,paymentStatus:"UPI_APP_OPENED"});
+  if(!d.success)throw new Error(d.message||"अर्ज सेव्ह झाला नाही.");
+  currentData={...pendingApplication,...d,type:"पिक विमा नोंदणी",date:new Date().toLocaleString("mr-IN"),status:d.status||"Submitted",paymentStatus:"UPI Payment initiated"};
+  saveHistory(currentData);showSuccess(currentData);pendingApplication=null;
+ }catch(e){alert("Payment app उघडले. अर्ज सेव्ह करताना समस्या: "+e.message)}
+}
+document.getElementById("claimForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const data={action:"claim",mobile:localStorage.getItem("mobile")||"",name:claimName.value.trim(),aadhaar:claimAadhaar.value.trim(),district:claimDistrict.value.trim(),taluka:claimTaluka.value.trim(),village:claimVillage.value.trim(),survey:claimSurvey.value.trim(),crop:claimCrop.value,lossDate:lossDate.value,lossType:lossType.value,lossLand:lossLand.value.trim(),lossPercent:lossPercent.value,lossDescription:lossDescription.value.trim()};
+ try{const d=await api("/api/claim",data);if(!d.success)throw new Error(d.message||"दावा सेव्ह झाला नाही.");currentData={...data,...d,type:"नुकसान भरपाई दावा",date:new Date().toLocaleString("mr-IN")};saveHistory(currentData);showSuccess(currentData);e.target.reset()}catch(err){alert(err.message)}
+});
+function showSuccess(d){showPage("successPage");document.getElementById("successDetails").innerHTML="<b>प्रकार:</b> "+(d.type||"-")+"<br><b>Member ID:</b> "+(d.memberID||"-")+"<br><b>Application/Claim No:</b> "+(d.applicationNumber||d.claimNumber||"-")+"<br><b>नाव:</b> "+(d.name||"-")+"<br><b>मोबाईल:</b> "+(d.mobile||"-")+"<br><b>Payment:</b> "+(d.paymentStatus||"—")+"<br><b>Status:</b> "+(d.status||"Submitted")}
+function saveHistory(d){const k="pikVimaHistory_"+(localStorage.getItem("mobile")||"");const h=JSON.parse(localStorage.getItem(k)||"[]");h.unshift(d);localStorage.setItem(k,JSON.stringify(h.slice(0,50)))}
+function showHistory(){showPage("historyPage");const h=JSON.parse(localStorage.getItem("pikVimaHistory_"+(localStorage.getItem("mobile")||""))||"[]");document.getElementById("historyContent").innerHTML=h.length?h.map(x=>"<div class='history'><b>"+(x.type||"अर्ज")+"</b><br>क्रमांक: "+(x.applicationNumber||x.claimNumber||"-")+"<br>दिनांक: "+(x.date||"-")+"<br>Status: "+(x.status||"-")+"</div>").join(""):"<div class='info'>अजून कोणताही अर्ज नाही.</div>"}
+function deleteHistory(){if(confirm("History delete करायची आहे?")){localStorage.removeItem("pikVimaHistory_"+(localStorage.getItem("mobile")||""));showHistory()}}
+function openDocuments(){showPage("documentsPage");document.getElementById("docMember").innerHTML="👤 Member ID: <b>"+(localStorage.getItem("memberID")||"Login Member")+"</b>";document.getElementById("docInputs").innerHTML=["शेतकरी फोटो","आधार कार्ड","7/12 उतारा","बँक पासबुक","पिकाचा फोटो"].map((n,i)=>"<div class='fileBox'><b>"+n+"</b><input type='file' id='doc"+i+"' accept='image/*,.pdf'><div id='docName"+i+"' class='fileName'>फाईल निवडलेली नाही</div></div>").join("");for(let i=0;i<5;i++)document.getElementById("doc"+i).onchange=()=>document.getElementById("docName"+i).textContent=document.getElementById("doc"+i).files[0]?.name||"फाईल निवडलेली नाही"}
+function showInformation(){showPage("informationPage")}function showContact(){showPage("contactPage")}
+function logout(){localStorage.removeItem("loggedIn");localStorage.removeItem("mobile");showPage("loginPage");updateInternet()}
+function printCurrent(){const d=currentData||{};const w=window.open("","_blank");w.document.write("<html><body><h2>🌾 पिक विमा पोर्टल</h2><pre>"+JSON.stringify(d,null,2).replace(/[<>&]/g,"")+"</pre></body></html>");w.document.close();w.print()}
+function shareWhatsApp(){const d=currentData||{};const msg="पिक विमा अर्ज\\nक्रमांक: "+(d.applicationNumber||d.claimNumber||"-")+"\\nMember ID: "+(d.memberID||"-")+"\\nStatus: "+(d.status||"-");window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank")}
+if(localStorage.getItem("loggedIn")==="true")showHome();
+</script>
+</body>
+</html>
